@@ -35,9 +35,10 @@ export function MorphNav({active,onActiveChange,children,footer,busy=false}:{act
   const exitTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),exitId=useRef(0);
   const mobile=viewport.width<=760;
   const reservedFooter=hasFooter?footerHeight+12:0;
-  const maxBody=mobile?Math.max(260,Math.min(680,viewport.height*.85)):Math.max(120,Math.min(room.height-BAR_HEIGHT-reservedFooter,viewport.height-120-reservedFooter));
+  // 移动端整页滚动：面板随内容自然增高，避免页面滚动里再套一层内部滚动。
+  const maxBody=mobile?undefined:Math.max(120,Math.min(room.height-BAR_HEIGHT-reservedFooter,viewport.height-120-reservedFooter));
   const width=Math.min(room.width,open?(mobile?room.width:360):284);
-  const visibleBody=open?Math.min(maxBody,bodyHeight):0,height=BAR_HEIGHT+visibleBody;
+  const visibleBody=open?(maxBody===undefined?bodyHeight:Math.min(maxBody,bodyHeight)):0,height=BAR_HEIGHT+visibleBody;
 
   useEffect(()=>{
     const resize=()=>setViewport({width:window.innerWidth,height:window.innerHeight});
@@ -82,6 +83,8 @@ export function MorphNav({active,onActiveChange,children,footer,busy=false}:{act
   },[active,viewport.width]);
 
   useLayoutEffect(()=>{
+    // 移动端面板高度随内容变化，缩放空表面会与实时布局错位，交给页面滚动保持稳定。
+    if(mobile)return;
     const element=shell.current,visual=surface.current;if(!element||!visual)return;
     const box=element.getBoundingClientRect(),next={left:box.left,top:box.top,width:box.width,height:box.height},before=shellLayout.current;
     shellLayout.current=next;
@@ -96,7 +99,7 @@ export function MorphNav({active,onActiveChange,children,footer,busy=false}:{act
       {transform:'translate(0px,0px) scale(1,1)'},
     ];
     surfaceAnimation.current=visual.animate(frames,{duration:reduced?200:500,easing:CURVE});
-  },[width,height,reduced]);
+  },[width,height,reduced,mobile]);
 
   useLayoutEffect(()=>{
     const update=()=>{
@@ -148,7 +151,7 @@ export function MorphNav({active,onActiveChange,children,footer,busy=false}:{act
         <button className={`morph-open-button ${open?'is-open':''}`} ref={toggleButton} disabled={busy} aria-label={open?'收起设置':'展开设置'} aria-expanded={open} aria-controls="signature-creative-panel" onClick={()=>setOpen(value=>!value)}><span className="morph-toggle-icon is-close" aria-hidden="true"><Icon name="close" size={16}/></span><span className="morph-toggle-icon is-expand" aria-hidden="true"><Icon name="chevron" size={16}/></span></button>
       </div>
       <div className="morph-body" id="signature-creative-panel" role="region" aria-label={`${panels.find(panel=>panel.id===active)?.label}设置`} aria-hidden={!open} inert={!open}>
-        <div className="morph-panel-current" ref={currentPanel} key={active} data-panel={active} style={{maxHeight:maxBody}}><div className="morph-panel-measure" ref={measure}>{children}</div></div>
+        <div className="morph-panel-current" ref={currentPanel} key={active} data-panel={active} style={maxBody===undefined?undefined:{maxHeight:maxBody}}><div className="morph-panel-measure" ref={measure}>{children}</div></div>
       </div>
       {exiting&&<div className="morph-panel-exit" ref={exitPanel} key={`exit-${exiting.id}`} data-panel={exiting.panel} aria-hidden="true" inert style={{top:BAR_HEIGHT,width:exiting.width,height:exiting.height}}>{exiting.node}</div>}
     </div>
