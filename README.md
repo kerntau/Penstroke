@@ -1,6 +1,7 @@
 <div align="center">
 
-  <h1>tyx · 签名动画</h1>
+  <h1>Penstroke · 签名动画</h1>
+  <p><strong>简体中文</strong> &nbsp;·&nbsp; <a href="./README.en.md">English</a></p>
   <p><strong>把名字，写成自己的样子。</strong></p>
   <p>输入英文名字、拼音或字母缩写，设计会逐笔写出的签名，并在浏览器里导出 MP4 或透明 GIF。</p>
 
