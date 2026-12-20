@@ -6,7 +6,7 @@
   <p>输入英文名字、拼音或字母缩写，设计会逐笔写出的签名，并在浏览器里导出 MP4 或透明 GIF。</p>
 
   <p>
-    <a href="https://tangyx527.github.io/tyx-signature/"><strong>立即在线体验 ↗</strong></a>
+    <a href="#本地运行与部署"><strong>本地运行</strong></a>
     &nbsp; · &nbsp;
     <a href="assets/showcase/signature-demo.mp4?raw=true">查看情侣原画质 MP4</a>
   </p>
@@ -28,7 +28,7 @@
 
 ## 快速开始
 
-**直接打开[在线网站](https://tangyx527.github.io/tyx-signature/)，无需安装。**
+按[本地运行与部署](#本地运行与部署)启动应用，打开终端显示的网址。也可以先看[原项目在线演示](https://tangyx527.github.io/tyx-signature/)，演示版本可能与本仓库不同。
 
 1. **写下名字**：选择单人或情侣模式，输入英文名字、拼音或缩写。
 2. **调整设计**：在“签名”页集中调整笔迹、装饰大小、画幅、时长与背景；在“装饰”页选择图案，开启“自由拖动”后直接移动构图。
@@ -92,7 +92,7 @@ npm start
 npm run build
 ```
 
-构建结果在 `dist/`，可部署到静态托管平台。使用 GitHub Pages 时，将仓库 Settings → Pages → Source 设为 **GitHub Actions**；随附工作流会在推送到 `main` 后自动检查、构建并部署。
+构建结果位于 `dist/`。推送到 `main` 会触发类型检查、测试和构建。要发布到 GitHub Pages，请在 Settings → Pages → Source 选择 **GitHub Actions**，再手动运行工作流或推送到 `main`。未启用 Pages 或使用分支发布时，工作流只做检查和构建。
 
 常用命令：`npm run check` 检查类型，`npm test` 运行测试，`npm run preview` 预览构建结果。
 
@@ -114,8 +114,7 @@ npm run build
 
 - 需要 **HTTPS** 或本机 **localhost**，以及设备支持所选画幅的 H.264 [WebCodecs 编码](https://developer.mozilla.org/en-US/docs/Web/API/VideoEncoder)。
 - 添加音乐还需要浏览器能够解码所选音频，并支持 AAC 编码；不支持时可尝试移除音乐或更换浏览器。
-- 已在 **Windows 应用内浏览器**完成线上 1080p MP4 生成、下载与完整解码验证；手机宽度仅做过布局模拟。
-- **iOS / Android 真机、macOS 本地启动，以及各浏览器与设备组合尚未逐一实测。** 请以页面检测结果为准，不承诺所有移动设备均可导出。
+- 编码能力取决于浏览器和设备。建议先导出短片，检查画面、音频和透明背景效果。
 
 ## 许可证
 

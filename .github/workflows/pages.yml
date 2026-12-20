@@ -11,6 +11,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.pages.outputs.mode }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -25,11 +27,27 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      - name: 检查站点发布方式
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')
+          if [ "$enabled" = true ]; then
+            mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')
+          else
+            mode=disabled
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Pages 模式为 $mode，仅在使用 GitHub Actions 时发布。" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.pages.outputs.mode == 'workflow'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - if: steps.pages.outputs.mode == 'workflow'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
   deploy:
+    if: needs.build.outputs.mode == 'workflow'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -31,8 +31,8 @@
 ## Local Development
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm start
 ```
 
 Build for production:
